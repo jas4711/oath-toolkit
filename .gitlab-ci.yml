@@ -1201,6 +1201,28 @@ Fedora39-arm64:
   - make -j$(nproc) check V=1 VERBOSE=t
   - grep '^PASS tst_sign.sh' pskctool/tests/tst_sign.sh.log
 
+Fedora-latest-static:
+  image: fedora:latest
+  stage: test
+  needs: [B-Guix]
+  before_script:
+  - dnf install -y make gcc diffutils file pam-devel libxml2-devel
+  script:
+  - tar xfa out/b-guix/oath-toolkit-*.tar.gz
+  - cd $(tar tfa out/b-guix/oath-toolkit-*.tar.gz | head -n1)
+  - ./configure -C --enable-gcc-warnings
+  - make -j$(nproc) check V=1 VERBOSE=t
+  - cd pam_oath
+  - make clean
+  - ./configure -C --enable-gcc-warnings --disable-shared --enable-static
+  - make -k -j$(nproc) check V=1 VERBOSE=t
+  - make clean
+  - ./configure -C --enable-gcc-warnings --enable-shared --disable-static
+  - make -k -j$(nproc) check V=1 VERBOSE=t
+  - make clean
+  - ./configure -C --enable-gcc-warnings --enable-shared --enable-static
+  - make -k -j$(nproc) check V=1 VERBOSE=t
+
 Gentoo:
   image: gentoo/stage3
   stage: test
