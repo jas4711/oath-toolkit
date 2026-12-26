@@ -2,6 +2,11 @@ OATH Toolkit NEWS -- History of user-visible changes.           -*- outline -*-
 
 * Noteworthy changes in release ?.? (????-??-??) [?]
 
+** libpskc: Read the values that the signature covered
+The parser will not always return the same values which were validated
+by the PSKC verify operation.  Report and patch by GyuHyunJeon
+<pengchan88@gachon.ac.kr>.
+
 ** libpskc: Do not crash on empty dates and key usage
 On malformed inputs where StartDate, ExpiryDate, or KeyUsage is empty,
 the library crashed dereferencing a NULL pointer.  Applications using
