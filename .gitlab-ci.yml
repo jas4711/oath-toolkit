@@ -143,19 +143,20 @@ B-clang:
   - grep '^PASS tst_usersfile.sh' liboath/tests/tst_usersfile.log
   - grep '^PASS tst_pskctool' pskctool/tests/tst_pskctool.sh.log
 
-B-AlmaLinux8:
-  image: almalinux:8
+.almarocky: &almarocky
   stage: build
+  tags: [ saas-linux-medium-amd64 ]
   before_script:
-  - |
-    dnf -y install wget make git autoconf automake libtool bison diffutils patch
-    dnf -y install pam-devel valgrind
-    dnf -y --enablerepo=powertools install gtk-doc help2man
-    dnf -y install libxml2-devel libtool-ltdl-devel
-    dnf -y install --enablerepo=powertools xmlsec1-openssl-devel
-    dnf -y install epel-release
-    dnf -y install --enablerepo=epel faketime gengetopt
-    dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
+  - cat /etc/os-release
+  - dnf -y install wget make git autoconf automake libtool bison diffutils patch
+  - dnf -y install pam-devel valgrind
+  - dnf -y install libxml2-devel
+  - dnf -y install --enablerepo=$(dnf repolist --all | grep crb > /dev/null && echo crb || echo powertools) gtk-doc help2man
+  - grep '^VERSION_ID="8' /etc/os-release /dev/null && dnf -y install --enablerepo=$(dnf repolist --all | grep crb > /dev/null && echo crb || echo powertools) xmlsec1-openssl-devel libtool-ltdl-devel
+  - dnf -y install epel-release
+  - dnf -y install --enablerepo=epel faketime gengetopt
+  - dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
+  - cc --version
   script:
   - echo "--suppressions=$(pwd)/libpskc/tests/libpskc.supp" >> ~/.valgrindrc
   - !reference [.gnulib-fetch, script]
@@ -164,84 +165,33 @@ B-AlmaLinux8:
   - make -j$(nproc) syntax-check
   - make -j$(nproc) V=1
   - make -j$(nproc) V=1 check VERBOSE=t
-  - grep '^PASS tst_sign.sh' pskctool/tests/tst_sign.sh.log
+  - grep "^"$(if grep '^VERSION_ID="8' /etc/os-release > /dev/null; then echo 'PASS'; else echo 'SKIP'; fi)" tst_sign.sh" pskctool/tests/tst_sign.sh.log
   - make -j$(nproc) dist
   - !reference [.save-artifacts, script]
 
-B-AlmaLinux9:
-  image: almalinux:9
-  stage: build
-  before_script:
-  - |
-    dnf -y install wget make git autoconf automake libtool bison diffutils patch
-    dnf -y install libxml2-devel
-    dnf -y install pam-devel valgrind
-    dnf -y install --enablerepo=crb gtk-doc help2man
-    dnf -y install epel-release
-    dnf -y install --enablerepo=epel gengetopt faketime indent
-    dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
-  script:
-  - !reference [.gnulib-fetch, script]
-  - ./bootstrap
-  - mkdir b
-  - cd b
-  - ../configure -C --enable-gtk-doc --enable-gcc-warnings --enable-root-tests --enable-valgrind-tests
-  - make -j$(nproc) syntax-check
-  - make -j$(nproc) V=1
-  - make -j$(nproc) V=1 check VERBOSE=t
-  - grep '^SKIP tst_sign.sh' pskctool/tests/tst_sign.sh.log
-  - make -j$(nproc) dist
-  - !reference [.save-artifacts, script]
+B-AlmaLinux8:
+  image: almalinux:8
+  extends: .almarocky
 
 B-RockyLinux8:
   image: rockylinux:8
-  stage: build
-  before_script:
-  - |
-    dnf -y install wget make git autoconf automake libtool bison diffutils patch
-    dnf -y install pam-devel valgrind
-    dnf -y --enablerepo=powertools install gtk-doc help2man
-    dnf -y install libxml2-devel libtool-ltdl-devel
-    dnf -y install --enablerepo=powertools xmlsec1-openssl-devel
-    dnf -y install epel-release
-    dnf -y install --enablerepo=epel faketime gengetopt
-    dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
-  script:
-  - echo "--suppressions=$(pwd)/libpskc/tests/libpskc.supp" >> ~/.valgrindrc
-  - !reference [.gnulib-fetch, script]
-  - ./bootstrap
-  - mkdir b
-  - cd b
-  - ../configure -C --enable-gtk-doc --enable-gcc-warnings --enable-root-tests --enable-valgrind-tests
-  - make -j$(nproc) syntax-check
-  - make -j$(nproc) V=1
-  - make -j$(nproc) V=1 check VERBOSE=t
-  - grep '^PASS tst_sign.sh' pskctool/tests/tst_sign.sh.log
-  - make -j$(nproc) dist
-  - !reference [.save-artifacts, script]
+  extends: .almarocky
+
+B-AlmaLinux9:
+  image: almalinux:9
+  extends: .almarocky
 
 B-RockyLinux9:
   image: rockylinux:9
-  stage: build
-  before_script:
-  - |
-    dnf -y install wget make git autoconf automake libtool bison diffutils patch
-    dnf -y install pam-devel valgrind
-    dnf -y install libxml2-devel
-    dnf -y install --enablerepo=crb gtk-doc help2man
-    dnf -y install epel-release
-    dnf -y install --enablerepo=epel gengetopt faketime
-    dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
-  script:
-  - !reference [.gnulib-fetch, script]
-  - ./bootstrap
-  - ./configure -C --enable-gtk-doc --enable-gcc-warnings --enable-root-tests --enable-valgrind-tests
-  - make -j$(nproc) syntax-check
-  - make -j$(nproc) V=1
-  - make -j$(nproc) V=1 check VERBOSE=t
-  - grep '^SKIP tst_sign.sh' pskctool/tests/tst_sign.sh.log
-  - make -j$(nproc) dist
-  - !reference [.save-artifacts, script]
+  extends: .almarocky
+
+B-AlmaLinux10:
+  image: almalinux:10
+  extends: .almarocky
+
+B-RockyLinux10:
+  image: rockylinux:10
+  extends: .almarocky
 
 .pureosdebian: &pureosdebian
   tags: [ saas-linux-medium-amd64 ]
