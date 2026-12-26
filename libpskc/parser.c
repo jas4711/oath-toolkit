@@ -66,12 +66,12 @@ parse_deviceinfo (xmlNode *x, struct pskc_key *kp, int *rc)
 	  const char *p;
 	  kp->device_startdate_str = content;
 	  memset (&kp->device_startdate, 0, sizeof (struct tm));
-	  p = strptime (kp->device_startdate_str,
-			"%Y-%m-%dT%H:%M:%SZ", &kp->device_startdate);
+	  p = content ? strptime (content, "%Y-%m-%dT%H:%M:%SZ",
+				  &kp->device_startdate) : NULL;
 	  if (p == NULL || *p != '\0')
 	    {
 	      _pskc_debug ("cannot convert time string '%s'",
-			   kp->device_startdate_str);
+			   content ? content : "");
 	      *rc = PSKC_PARSE_ERROR;
 	    }
 	}
@@ -80,12 +80,12 @@ parse_deviceinfo (xmlNode *x, struct pskc_key *kp, int *rc)
 	  const char *p;
 	  kp->device_expirydate_str = content;
 	  memset (&kp->device_expirydate, 0, sizeof (struct tm));
-	  p = strptime (kp->device_expirydate_str,
-			"%Y-%m-%dT%H:%M:%SZ", &kp->device_expirydate);
+	  p = content ? strptime (content, "%Y-%m-%dT%H:%M:%SZ",
+				  &kp->device_expirydate) : NULL;
 	  if (p == NULL || *p != '\0')
 	    {
 	      _pskc_debug ("cannot convert time string '%s'",
-			   kp->device_expirydate_str);
+			   content ? content : "");
 	      *rc = PSKC_PARSE_ERROR;
 	    }
 	}
@@ -389,12 +389,12 @@ parse_policy (xmlNode *x, struct pskc_key *kp, int *rc)
 	  const char *p;
 	  kp->key_policy_startdate_str = content;
 	  memset (&kp->key_policy_startdate, 0, sizeof (struct tm));
-	  p = strptime (kp->key_policy_startdate_str,
-			"%Y-%m-%dT%H:%M:%SZ", &kp->key_policy_startdate);
+	  p = content ? strptime (content, "%Y-%m-%dT%H:%M:%SZ",
+				  &kp->key_policy_startdate) : NULL;
 	  if (p == NULL || *p != '\0')
 	    {
 	      _pskc_debug ("cannot convert time string '%s'",
-			   kp->key_policy_startdate_str);
+			   content ? content : "");
 	      *rc = PSKC_PARSE_ERROR;
 	    }
 	}
@@ -403,12 +403,12 @@ parse_policy (xmlNode *x, struct pskc_key *kp, int *rc)
 	  const char *p;
 	  kp->key_policy_expirydate_str = content;
 	  memset (&kp->key_policy_expirydate, 0, sizeof (struct tm));
-	  p = strptime (kp->key_policy_expirydate_str,
-			"%Y-%m-%dT%H:%M:%SZ", &kp->key_policy_expirydate);
+	  p = content ? strptime (content, "%Y-%m-%dT%H:%M:%SZ",
+				  &kp->key_policy_expirydate) : NULL;
 	  if (p == NULL || *p != '\0')
 	    {
 	      _pskc_debug ("cannot convert time string '%s'",
-			   kp->key_policy_startdate_str);
+			   content ? content : "");
 	      *rc = PSKC_PARSE_ERROR;
 	    }
 	}
@@ -467,8 +467,9 @@ parse_policy (xmlNode *x, struct pskc_key *kp, int *rc)
       else if (strcmp ("KeyUsage", name) == 0)
 	{
 	  kp->key_policy_keyusage_str = content;
-	  kp->key_policy_keyusages |=
-	    pskc_str2keyusage (kp->key_policy_keyusage_str);
+	  if (kp->key_policy_keyusage_str)
+	    kp->key_policy_keyusages |=
+	      pskc_str2keyusage (kp->key_policy_keyusage_str);
 	}
       else if (strcmp ("NumberOfTransactions", name) == 0)
 	{
