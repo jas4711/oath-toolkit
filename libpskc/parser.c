@@ -202,8 +202,6 @@ parse_data (xmlNode *x, struct pskc_key *kp, int *rc)
 		  idx_t tmplen;
 		  ok = base64_decode_alloc (kp->key_b64secret, l,
 					    &kp->key_secret, &tmplen);
-		  if (kp->key_secret_len)
-		    kp->key_secret_len = tmplen;
 		  if (!ok)
 		    {
 		      _pskc_debug ("base64 decoding failed");
@@ -214,6 +212,8 @@ parse_data (xmlNode *x, struct pskc_key *kp, int *rc)
 		      _pskc_debug ("base64 malloc failed");
 		      *rc = PSKC_MALLOC_ERROR;
 		    }
+		  else
+		    kp->key_secret_len = tmplen;
 		}
 	    }
 	}

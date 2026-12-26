@@ -570,7 +570,7 @@ main (void)
   {
     size_t l;
     const char *s = pskc_get_key_data_secret (pskc_key, &l);
-    if (s == NULL || memcmp (s, "12345678901234567890", l) != 0)
+    if (s == NULL || l != 20 || memcmp (s, "12345678901234567890", l) != 0)
       {
 	printf ("pskc_get_key_data_secret\n");
 	return 1;
