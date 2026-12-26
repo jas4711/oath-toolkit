@@ -487,12 +487,10 @@ B-macOS15Xcode16:
   - time env XML_CATALOG_FILES="$HOMEBREW_PREFIX/etc/xml/catalog" gmake V=1 dist
   - !reference [.save-artifacts, script]
 
-B-macOS26Xcode26:
+.macos: &macos
   rules:
   - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   - when: manual
-  image: macos-26-xcode-26
-  tags: [ saas-macos-large-m2pro ]
   stage: build
   variables:
     HOMEBREW_NO_AUTO_UPDATE: 1
@@ -513,6 +511,16 @@ B-macOS26Xcode26:
   - PATH="$HOMEBREW_PREFIX/opt/gnu-tar/libexec/gnubin:$PATH"
   - time env XML_CATALOG_FILES="$HOMEBREW_PREFIX/etc/xml/catalog" gmake V=1 dist
   - !reference [.save-artifacts, script]
+
+B-macOS26Xcode26:
+  image: macos-26-xcode-26
+  tags: [ saas-macos-large-m2pro ]
+  extends: .macos
+
+B-macOS27Xcode27:
+  image: macos-27-xcode-27
+  tags: [ saas-macos-large-m2pro ]
+  extends: .macos
 
 # https://docs.gitlab.com/ci/runners/hosted_runners/windows/
 B-Windows-UCRT64:
@@ -643,7 +651,7 @@ Coverity:
 0-compare:
   image: alpine:latest
   stage: repro
-  needs: [ B-PureOS10, B-PureOS11, B-PureOS12, B-Debian11, B-Devuan5, B-Devuan6, B-Debian12, B-AlmaLinux8, B-AlmaLinux9, B-RockyLinux8, B-RockyLinux9, B-Trisquel11, B-Ubuntu2204, B-Trisquel12, B-Ubuntu2404, B-macOS15Xcode16, B-macOS26Xcode26, B-Guix, R-Guix, R-Debian12, R-Ubuntu2404, R-Ubuntu2604, S-Trisquel10, S-Ubuntu2004, T-Trisquel10, T-Ubuntu2004 ]
+  needs: [ B-PureOS10, B-PureOS11, B-PureOS12, B-Debian11, B-Devuan5, B-Devuan6, B-Debian12, B-AlmaLinux8, B-AlmaLinux9, B-RockyLinux8, B-RockyLinux9, B-Trisquel11, B-Ubuntu2204, B-Trisquel12, B-Ubuntu2404, B-macOS15Xcode16, B-macOS26Xcode26, B-macOS27Xcode27, B-Guix, R-Guix, R-Debian12, R-Ubuntu2404, R-Ubuntu2604, S-Trisquel10, S-Ubuntu2004, T-Trisquel10, T-Ubuntu2004 ]
   script:
   - cd out
   - sha256sum */*.tar.* */*/*.tar.* | sort | grep    -- -src.tar.
@@ -658,6 +666,7 @@ Coverity:
   - cmp b-almalinux8/src/*.tar.gz b-devuan6/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-macos15xcode16/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-macos26xcode26/src/*.tar.gz
+  - cmp b-almalinux8/src/*.tar.gz b-macos27xcode27/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-pureos11/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-pureos12/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-rockylinux8/src/*.tar.gz
@@ -677,7 +686,7 @@ Coverity:
   - cmp b-devuan5/*.tar.gz b-debian12/*.tar.gz
   - cmp b-devuan6/*.tar.gz b-debian13/*.tar.gz
   - cmp b-guix/*.tar.gz r-guix/*.tar.gz
-  - cmp b-macos15xcode16/*.tar.gz b-macos26xcode26/*.tar.gz
+  - cmp b-macos26xcode26/*.tar.gz b-macos27xcode27/*.tar.gz
   - cmp b-pureos10/*.tar.gz b-debian11/*.tar.gz
   - cmp b-pureos11/*.tar.gz b-debian12/*.tar.gz
   - cmp b-pureos12/*.tar.gz b-debian13/*.tar.gz
