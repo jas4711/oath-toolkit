@@ -154,7 +154,7 @@ B-AlmaLinux8:
     dnf -y install libxml2-devel libtool-ltdl-devel
     dnf -y install --enablerepo=powertools xmlsec1-openssl-devel
     dnf -y install epel-release
-    dnf -y --enablerepo=epel install faketime gengetopt
+    dnf -y install --enablerepo=epel faketime gengetopt
     dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
   script:
   - echo "--suppressions=$(pwd)/libpskc/tests/libpskc.supp" >> ~/.valgrindrc
@@ -204,8 +204,8 @@ B-RockyLinux8:
     dnf -y install libxml2-devel libtool-ltdl-devel
     dnf -y install --enablerepo=powertools xmlsec1-openssl-devel
     dnf -y install epel-release
-    dnf -y --enablerepo=epel install faketime gengetopt
-    dnf -y install --enablerepo=baseos-debug libxml2-debuginfo
+    dnf -y install --enablerepo=epel faketime gengetopt
+    dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
   script:
   - echo "--suppressions=$(pwd)/libpskc/tests/libpskc.supp" >> ~/.valgrindrc
   - !reference [.gnulib-fetch, script]
@@ -231,7 +231,7 @@ B-RockyLinux9:
     dnf -y install --enablerepo=crb gtk-doc help2man
     dnf -y install epel-release
     dnf -y install --enablerepo=epel gengetopt faketime
-    dnf -y install --enablerepo=baseos-debug libxml2-debuginfo
+    dnf -y install --enablerepo=baseos-debuginfo libxml2-debuginfo
   script:
   - !reference [.gnulib-fetch, script]
   - ./bootstrap
