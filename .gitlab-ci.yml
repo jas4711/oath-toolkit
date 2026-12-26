@@ -216,7 +216,15 @@ B-RockyLinux10:
   - !reference [.save-artifacts, script]
 
 B-PureOS10:
-  image: pureos/byzantium:latest
+  image: pureos/pureos:byzantium-slim
+  extends: .pureosdebian
+
+B-PureOS11:
+  image: pureos/pureos:crimson-slim
+  extends: .pureosdebian
+
+B-PureOS12:
+  image: pureos/pureos:dawn-slim
   extends: .pureosdebian
 
 B-Debian11:
@@ -635,7 +643,7 @@ Coverity:
 0-compare:
   image: alpine:latest
   stage: repro
-  needs: [ B-PureOS10, B-Debian11, B-Devuan5, B-Debian12, B-AlmaLinux8, B-AlmaLinux9, B-RockyLinux8, B-RockyLinux9, B-Trisquel11, B-Ubuntu2204, B-Trisquel12, B-Ubuntu2404, B-macOS15Xcode16, B-macOS26Xcode26, B-Guix, R-Guix, R-Debian12, R-Ubuntu2404, R-Ubuntu2604, S-Trisquel10, S-Ubuntu2004, T-Trisquel10, T-Ubuntu2004 ]
+  needs: [ B-PureOS10, B-PureOS11, B-PureOS12, B-Debian11, B-Devuan5, B-Debian12, B-AlmaLinux8, B-AlmaLinux9, B-RockyLinux8, B-RockyLinux9, B-Trisquel11, B-Ubuntu2204, B-Trisquel12, B-Ubuntu2404, B-macOS15Xcode16, B-macOS26Xcode26, B-Guix, R-Guix, R-Debian12, R-Ubuntu2404, R-Ubuntu2604, S-Trisquel10, S-Ubuntu2004, T-Trisquel10, T-Ubuntu2004 ]
   script:
   - cd out
   - sha256sum */*.tar.* */*/*.tar.* | sort | grep    -- -src.tar.
@@ -649,6 +657,8 @@ Coverity:
   - cmp b-almalinux8/src/*.tar.gz b-devuan5/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-macos15xcode16/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-macos26xcode26/src/*.tar.gz
+  - cmp b-almalinux8/src/*.tar.gz b-pureos11/src/*.tar.gz
+  - cmp b-almalinux8/src/*.tar.gz b-pureos12/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-rockylinux8/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-rockylinux9/src/*.tar.gz
   - cmp b-almalinux8/src/*.tar.gz b-trisquel12/src/*.tar.gz
@@ -667,6 +677,8 @@ Coverity:
   - cmp b-guix/*.tar.gz r-guix/*.tar.gz
   - cmp b-macos15xcode16/*.tar.gz b-macos26xcode26/*.tar.gz
   - cmp b-pureos10/*.tar.gz b-debian11/*.tar.gz
+  - cmp b-pureos11/*.tar.gz b-debian12/*.tar.gz
+  - cmp b-pureos12/*.tar.gz b-debian13/*.tar.gz
   - cmp b-trisquel11/*.tar.gz b-ubuntu2204/*.tar.gz
   - cmp b-trisquel12/*.tar.gz b-ubuntu2404/*.tar.gz
   - cmp t-trisquel10/*.tar.gz t-ubuntu2004/*.tar.gz
