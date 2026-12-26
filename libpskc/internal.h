@@ -103,6 +103,8 @@ struct pskc
 {
   /* raw XML */
   xmlDocPtr xmldoc, original_xmldoc;
+  /* The parsed document without comments, owns the parsed values. */
+  xmlDocPtr values_xmldoc;
   /* Is there a Signature element in xmldoc? */
   int signed_p;
 

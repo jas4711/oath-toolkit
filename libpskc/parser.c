@@ -684,6 +684,7 @@ pskc_done (pskc_t *container)
   xmlFreeDoc (container->xmldoc);
   if (container->original_xmldoc != container->xmldoc)
     xmlFreeDoc (container->original_xmldoc);
+  xmlFreeDoc (container->values_xmldoc);
 
   for (i = 0; i < container->nkeypackages; i++)
     {
@@ -694,6 +695,31 @@ pskc_done (pskc_t *container)
 
   free (container->keypackages);
   free (container);
+}
+
+/* Read the XML once more, for the values.  XML canonicalization ignores
+   comments and turns CDATA into text, while the parse_* functions above
+   use the content of the first child node only.  Without comment nodes,
+   and with CDATA merged into the surrounding text, every value is one
+   text node, and it is the value that a signature covers. */
+static xmlDocPtr
+read_values (const char *buffer, size_t len)
+{
+  xmlParserCtxtPtr ctxt;
+  xmlDocPtr xmldoc;
+
+  ctxt = xmlNewParserCtxt ();
+  if (ctxt == NULL)
+    return NULL;
+
+  if (ctxt->sax != NULL)
+    ctxt->sax->comment = NULL;
+
+  xmldoc = xmlCtxtReadMemory (ctxt, buffer, len, NULL, NULL,
+			      XML_PARSE_NONET | XML_PARSE_NOCDATA);
+  xmlFreeParserCtxt (ctxt);
+
+  return xmldoc;
 }
 
 /**
@@ -724,9 +750,22 @@ pskc_parse_from_memory (pskc_t *container, size_t len, const char *buffer)
   if (xmldoc == NULL)
     return PSKC_XML_ERROR;
 
+  /* A DTD could define entities and ID attributes, which changes what a
+     signature covers.  PSKC does not use one. */
+  if (xmlGetIntSubset (xmldoc) != NULL)
+    {
+      _pskc_debug ("document type declarations are not supported");
+      xmlFreeDoc (xmldoc);
+      return PSKC_XML_ERROR;
+    }
+
   container->original_xmldoc = container->xmldoc = xmldoc;
 
-  root = xmlDocGetRootElement (xmldoc);
+  container->values_xmldoc = read_values (buffer, len);
+  if (container->values_xmldoc == NULL)
+    return PSKC_XML_ERROR;
+
+  root = xmlDocGetRootElement (container->values_xmldoc);
   parse_keycontainer (container, root, &rc);
 
   return rc;

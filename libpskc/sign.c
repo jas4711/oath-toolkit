@@ -160,11 +160,13 @@ verify (pskc_t *container, xmlSecKeysMngrPtr mngr,
 {
   xmlNodePtr node = NULL;
 
-  node = xmlSecFindNode (xmlDocGetRootElement (container->xmldoc),
-			 xmlSecNodeSignature, xmlSecDSigNs);
+  /* The signature does not cover the Signature element itself, so it
+     must not be accepted in other places, such as inside of a value. */
+  node = xmlSecFindChild (xmlDocGetRootElement (container->xmldoc),
+			  xmlSecNodeSignature, xmlSecDSigNs);
   if (node == NULL)
     {
-      _pskc_debug ("xmlSecFindNode failed");
+      _pskc_debug ("xmlSecFindChild failed");
       return PSKC_XMLSEC_ERROR;
     }
 
