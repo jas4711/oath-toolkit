@@ -1223,6 +1223,29 @@ Fedora-latest-static:
   - ./configure -C --enable-gcc-warnings --enable-shared --enable-static
   - make -k -j$(nproc) check V=1 VERBOSE=t
 
+FreeBSD:
+  rules:
+  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  - when: manual
+  tags: [ freebsd ]
+  stage: test
+  needs: [B-Guix]
+  before_script:
+  - uname -a
+  - sysctl hw | tee hw.log | head || true
+  script:
+  - gzip -cd out/b-guix/*-*.tar.gz | tar xf -
+  - cd $(gzip -cd out/b-guix/*-*.tar.gz | tar tf - | head -n1)
+  - time ./configure -C --enable-gcc-warnings
+  - time make -k -j$(sysctl hw.ncpu|sed 's/.*[:= ]//') check V=1 VERBOSE=t
+  - cd pam_oath
+  - time make clean
+  - ./configure -C --enable-gcc-warnings --disable-shared --enable-static
+  - time make -k -j$(sysctl hw.ncpu|sed 's/.*[:= ]//') check V=1 VERBOSE=t
+  - time make clean
+  - ./configure -C --enable-gcc-warnings --enable-shared --disable-static
+  - time make -k -j$(sysctl hw.ncpu|sed 's/.*[:= ]//') check V=1 VERBOSE=t
+
 Gentoo:
   image: gentoo/stage3
   stage: test
