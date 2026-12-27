@@ -1,5 +1,8 @@
 OATH Toolkit NEWS -- History of user-visible changes.           -*- outline -*-
 
+* Noteworthy changes in release ?.? (????-??-??) [?]
+
+
 * Noteworthy changes in release 2.6.16 (2026-12-27) [stable]
 
 ** libpskc: Read the values that the signature covered
