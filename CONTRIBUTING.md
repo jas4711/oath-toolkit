@@ -114,12 +114,6 @@ git reset --hard
   you ought to use the same locally to be able to reproduce the
   release tarball.
 
-* Make sure `NEWS` reflect all changes made since the last release.
-
-```
-make review-diff
-```
-
 * Ensure that you have no uncommitted diffs.  This should produce no
   output:
 
@@ -135,6 +129,11 @@ git push origin main
 
 * Check that the GitLab CI/CD Pipeline is reporting all is well:
 
+```
+git remote add gitlab git@gitlab.com:oath-toolkit/oath-toolkit.git
+git push main
+```
+
 https://gitlab.com/oath-toolkit/oath-toolkit/-/pipelines
 
 * Run the following commands:
@@ -143,6 +142,12 @@ https://gitlab.com/oath-toolkit/oath-toolkit/-/pipelines
 ./bootstrap
 ./configure
 make check syntax-check distcheck
+```
+
+* Make sure `NEWS` reflect all changes made since the last release.
+
+```
+make review-diff
 ```
 
 * To (i) set the date, version number, and release TYPE on line 3 of
@@ -158,8 +163,7 @@ make release-commit RELEASE='X.Y.Z TYPE'
 ```
 make _version
 v=$(cat .version)
-git push origin main tag v$v
-
+git push gitlab main tag v$v
 ```
 
 * Run the following to create release tarballs.
@@ -182,17 +186,17 @@ make release RELEASE='X.Y.Z TYPE' gnulib_dir=../gnulib
 * Sign and upload tarballs:
 
 ```
-gpg -b oath-toolkit-2.6.15.tar.gz
-gpg -b oath-toolkit-v2.6.15-src.tar.gz
+gpg -b oath-toolkit-2.*.tar.gz
+gpg -b oath-toolkit-v2.*-src.tar.gz
 ssh-add -L > jas.pub
-sigsum-submit -k jas.pub oath-toolkit-2.6.15.tar.gz
-sigsum-submit -k jas.pub oath-toolkit-v2.6.15-src.tar.gz
+sigsum-submit -k jas.pub oath-toolkit-2.*.tar.gz
+sigsum-submit -k jas.pub oath-toolkit-v2.*-src.tar.gz
 sigsum-submit --timeout 30s --diagnostics=debug -P sigsum-generic-2025-1 --token-signing-key ~/path/to/sigsum/token.key --token-domain josefsson.org oath-toolkit-*.req
-sigsum-verify -k jas.pub -P sigsum-generic-2025-1 oath-toolkit-2.6.15.tar.gz.proof < oath-toolkit-2.6.15.tar.gz
-sigsum-verify -k jas.pub -P sigsum-generic-2025-1 oath-toolkit-v2.6.15-src.tar.gz.proof < oath-toolkit-v2.6.15-src.tar.gz
+sigsum-verify -k jas.pub -P sigsum-generic-2025-1 oath-toolkit-2.*.tar.gz.proof < oath-toolkit-2.*.tar.gz
+sigsum-verify -k jas.pub -P sigsum-generic-2025-1 oath-toolkit-v2.*-src.tar.gz.proof < oath-toolkit-v2.*-src.tar.gz
 mkdir -p ../releases/oath-toolkit/
-cp -v oath-toolkit-2.6.15.tar.gz oath-toolkit-2.6.15.tar.gz.sig oath-toolkit-2.6.15.tar.gz.proof oath-toolkit-v2.6.15-src.tar.gz oath-toolkit-v2.6.15-src.tar.gz.sig oath-toolkit-v2.6.15-src.tar.gz.proof ../releases/oath-toolkit/
-rsync -tv oath-toolkit-2.6.15.tar.gz oath-toolkit-2.6.15.tar.gz.sig oath-toolkit-2.6.15.tar.gz.proof oath-toolkit-v2.6.15-src.tar.gz oath-toolkit-v2.6.15-src.tar.gz.sig oath-toolkit-v2.6.15-src.tar.gz.proof jas@dl.sv.nongnu.org:/releases/oath-toolkit/
+cp -v oath-toolkit-2.*.tar.gz oath-toolkit-2.*.tar.gz.sig oath-toolkit-2.*.tar.gz.proof oath-toolkit-v2.*-src.tar.gz oath-toolkit-v2.*-src.tar.gz.sig oath-toolkit-v2.*-src.tar.gz.proof ../releases/oath-toolkit/
+rsync -tv oath-toolkit-2.*.tar.gz oath-toolkit-2.*.tar.gz.sig oath-toolkit-2.*.tar.gz.proof oath-toolkit-v2.*-src.tar.gz oath-toolkit-v2.*-src.tar.gz.sig oath-toolkit-v2.*-src.tar.gz.proof jas@dl.sv.nongnu.org:/releases/oath-toolkit/
 ```
 
 * Make sure ../www-oath-toolkit/ contains a git checkout of the
@@ -235,7 +239,10 @@ https://codeberg.org/oath-toolkit/oath-toolkit/releases
 * Start next development cycle by pushing the post-release commit.
 
 ```
-git push main
+cd ../oath-toolkit
+v=$(cat .version)
+git push origin main tag v$v
+git push gitlab main tag v$v
 ```
 
 * Commit and push updates of the release process depending on your
