@@ -23,12 +23,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/* pam_strerror */
+#include <security/pam_appl.h>
+
 /* pam_sm_authenticate */
 #define PAM_SM_AUTH
 #include <security/pam_modules.h>
-
-/* pam_strerror */
-#include <security/pam_appl.h>
 
 int
 main (int argc, char **argv)

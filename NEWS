@@ -29,6 +29,10 @@ Reported by Sam James and patch by Paul Zander in
 Reported by Sam James in
 <https://codeberg.org/oath-toolkit/oath-toolkit/issues/121>.
 
+** pam_oath: Support static builds with both Linux-PAM and OpenPAM.
+Build tested with Solaris/AIX PAM too.  Problem reported by Giulio
+Benetti in <https://codeberg.org/oath-toolkit/oath-toolkit/pulls/124>.
+
 * Noteworthy changes in release 2.6.15 (2026-10-13) [stable]
 
 ** oathtool: Add --hex which correspond to the long-time default behaviour.

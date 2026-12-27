@@ -18,9 +18,18 @@
  *
  */
 
+/* These #defines must be present according to PAM documentation. */
+#define PAM_SM_AUTH
+
 #include <config.h>
 
-#include "oath.h"
+#ifdef HAVE_SECURITY_PAM_APPL_H
+# include <security/pam_appl.h>
+#endif
+#ifdef HAVE_SECURITY_PAM_MODULES_H
+# include <security/pam_modules.h>
+#endif
+
 #include "pam_modutil.h"
 
 #include <stdio.h>
@@ -32,23 +41,14 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <errno.h>
+#include <oath.h>
 
-/* Libtool defines PIC for shared objects */
-#ifndef PIC
-# define PAM_STATIC
-#endif
-
-/* These #defines must be present according to PAM documentation. */
-#define PAM_SM_AUTH
-#define PAM_SM_ACCOUNT
-#define PAM_SM_SESSION
-#define PAM_SM_PASSWORD
-
-#ifdef HAVE_SECURITY_PAM_APPL_H
-# include <security/pam_appl.h>
-#endif
-#ifdef HAVE_SECURITY_PAM_MODULES_H
-# include <security/pam_modules.h>
+#ifndef PAM_CONST
+# if (defined __sun && !defined __illumos__) || defined __hpux || defined _AIX
+#  define PAM_CONST
+# else
+#  define PAM_CONST	const
+# endif
 #endif
 
 #define D(x) do {							\
@@ -268,8 +268,8 @@ pam_sm_authenticate (pam_handle_t *pamh,
 		     int flags, int argc, const char **argv)
 {
   int retval, rc;
-  const char *user = NULL;
-  const char *password = NULL;
+  PAM_CONST char *user = NULL;
+  PAM_CONST char *password = NULL;
   char *usersfile = NULL;
   char otp[MAX_OTP_LEN + 1];
   int password_len = 0;
@@ -380,7 +380,8 @@ pam_sm_authenticate (pam_handle_t *pamh,
 
   if (cfg.try_first_pass || cfg.use_first_pass)
     {
-      retval = pam_get_item (pamh, PAM_AUTHTOK, (const void **) &password);
+      retval = pam_get_item (pamh, PAM_AUTHTOK,
+			     (PAM_CONST void **) &password);
       if (retval != PAM_SUCCESS)
 	{
 	  DBG (("get password returned error: %s",
@@ -407,7 +408,7 @@ pam_sm_authenticate (pam_handle_t *pamh,
 
   if (password == NULL)
     {
-      retval = pam_get_item (pamh, PAM_CONV, (const void **) &conv);
+      retval = pam_get_item (pamh, PAM_CONV, (PAM_CONST void **) &conv);
       if (retval != PAM_SUCCESS)
 	{
 	  DBG (("get conv returned error: %s", pam_strerror (pamh, retval)));
@@ -439,7 +440,7 @@ pam_sm_authenticate (pam_handle_t *pamh,
       msg[0].msg_style = PAM_PROMPT_ECHO_OFF;
       resp = NULL;
 
-      retval = conv->conv (nargs, (const struct pam_message **) pmsg,
+      retval = conv->conv (nargs, (PAM_CONST struct pam_message **) pmsg,
 			   &resp, conv->appdata_ptr);
 
       free (query_prompt);
@@ -574,8 +575,9 @@ pam_sm_setcred (pam_handle_t *pamh, int flags, int argc, const char **argv)
   return PAM_SUCCESS;
 }
 
-#ifdef PAM_STATIC
-
+#ifdef PAM_MODULE_ENTRY		/* OpenPAM */
+PAM_MODULE_ENTRY ("pam_oath");
+#elif defined PAM_STATIC	/* Linux-PAM */
 struct pam_module _pam_oath_modstruct = {
   "pam_oath",
   pam_sm_authenticate,
@@ -585,5 +587,4 @@ struct pam_module _pam_oath_modstruct = {
   NULL,
   NULL
 };
-
 #endif
